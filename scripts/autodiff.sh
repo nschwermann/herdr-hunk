@@ -39,6 +39,11 @@ for cand in "$fg_cwd" "$cwd"; do
 done
 [ -n "$root" ] || { log "skip: not git repo (fg=$fg_cwd cwd=$cwd)"; exit 0; }
 
+# Obsidian vaults are prose, not code — a git-tracked vault (e.g. a 15-min snapshot
+# history) shouldn't auto-pop a hunk diff on every note edit. Detect the vault by its
+# ".obsidian/" config dir at the repo root and skip.
+[ -d "$root/.obsidian" ] && { log "skip: obsidian vault $root"; exit 0; }
+
 # nothing uncommitted -> nothing to review
 [ -n "$(git -C "$root" status --porcelain 2>/dev/null)" ] || { log "skip: no changes in $root"; exit 0; }
 
